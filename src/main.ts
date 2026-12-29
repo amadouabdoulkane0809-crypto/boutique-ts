@@ -1,7 +1,7 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
 import { formatPrix } from "./outils.ts";
-import { ajouterAuPanier, nombreArticles, retirerDuPanier, totalPanier } from "./panier.ts";
+import { ajouterAuPanier, nombreArticles, retirerDuPanier, totalPanier, quantiteDans } from "./panier.ts";
 import type { LignePanier, Produit } from "./types.ts";
 
 // 1. Récupérer les éléments de la page. querySelector peut renvoyer null : on vérifie une fois pour toutes.
@@ -27,6 +27,7 @@ let panier: LignePanier[] = [];
 
 // 3. Le catalogue
 function creerCarte(produit: Produit): HTMLElement {
+   const reste = produit.stock - quantiteDans(panier, produit.id)
   const carte = document.createElement("article");
   carte.className = "carte";
 
@@ -36,11 +37,31 @@ function creerCarte(produit: Produit): HTMLElement {
   const prix = document.createElement("p");
   prix.className = "prix";
   prix.textContent = formatPrix(produit.prix);
+  const ligneStock = document.createElement("p");
+
+if (produit.stock === 0) {
+  ligneStock.textContent = "Rupture de stock";
+} else {
+  ligneStock.textContent = `En stock : ${reste}`;
+}
+if (produit.stock === 0) {
+   ligneStock.textContent = "Rupture de stock";
+} else if (reste === 0) {
+  ligneStock.textContent = "Tout le stock est dans votre panier";
+} else if (reste <= 3) {
+   ligneStock.textContent = `Plus que ${reste} disponible(s)`;
+} else {
+        ligneStock.textContent = `En stock : ${reste}`;
+} 
 
   const bouton = document.createElement("button");
   bouton.type = "button";
   if (produit.stock === 0) {
     bouton.textContent = "Épuisé";
+    bouton.disabled = true;
+
+      } else if (reste === 0) {
+    bouton.textContent = "Stock atteint";
     bouton.disabled = true;
   } else {
     bouton.textContent = "Ajouter au panier";
@@ -50,7 +71,7 @@ function creerCarte(produit: Produit): HTMLElement {
     });
   }
 
-  carte.append(titre, prix, bouton);
+  carte.append(titre, prix, ligneStock, bouton);
   return carte;
 }
 
@@ -65,7 +86,7 @@ function produitsAffiches(): Produit[] {
 }
 
 boutonVider.addEventListener("click", () => {
-  if (confirm("voulez-vous vider le panier ?")) {
+  if (confirm("voulez-vous vraiment vider le panier ?")) {
     panier = [];
     afficherPanier();
   }
@@ -78,6 +99,7 @@ function afficherCatalogue(): void {
     return;
   }
   zoneCatalogue.replaceChildren(...produits.map(creerCarte));
+ 
 }
 
 // 4. Le panier
@@ -98,6 +120,7 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
 }
 
 function afficherPanier(): void {
+  afficherCatalogue();
   listePanier.replaceChildren(...panier.map(creerLignePanier));
   zoneTotal.textContent = formatPrix(totalPanier(panier));
   compteur.textContent = String(nombreArticles(panier));
