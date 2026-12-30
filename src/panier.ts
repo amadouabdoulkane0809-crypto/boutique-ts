@@ -34,3 +34,11 @@ if (!ligne) {
 }
 return ligne. quantite;
 }
+export function changerQuantite(panier: LignePanier[], idProduit: number, ecart: number): LignePanier[] {
+   return panier.map((ligne) => {
+    if (ligne.produit.id !== idProduit) {
+      return ligne;
+    }
+       return { ...ligne, quantite: Math.min(ligne.quantite + ecart, ligne.produit.stock ) };
+   }).filter((ligne) => ligne.quantite > 0);
+  }

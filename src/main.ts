@@ -1,7 +1,7 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
 import { formatPrix } from "./outils.ts";
-import { ajouterAuPanier, nombreArticles, retirerDuPanier, totalPanier, quantiteDans } from "./panier.ts";
+import { ajouterAuPanier, nombreArticles, retirerDuPanier, totalPanier, quantiteDans, changerQuantite} from "./panier.ts";
 import type { LignePanier, Produit } from "./types.ts";
 
 // 1. Récupérer les éléments de la page. querySelector peut renvoyer null : on vérifie une fois pour toutes.
@@ -115,7 +115,24 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
     afficherPanier();
   });
 
-  li.append(retirer);
+   const moins = document.createElement("button");
+  moins.type = "button";
+  moins.textContent = "-";
+  moins.addEventListener("click", () => {
+    panier = changerQuantite(panier, ligne.produit.id , -1);
+    afficherPanier();
+  });
+
+  const plus = document.createElement("button");
+  plus.type = "button";
+  plus.textContent = "+";
+    plus.disabled = ligne.quantite >= ligne.produit.stock;
+  plus.addEventListener("click", () => {
+    panier = changerQuantite(panier, ligne.produit.id , +1);
+    afficherPanier();
+  });
+
+  li.append(moins , plus , retirer);
   return li;
 }
 
